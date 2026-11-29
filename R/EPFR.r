@@ -2844,7 +2844,7 @@ fcn.indent.proper <- function (x)
     z <- txt.trim.left(y, "\t")
     w <- nchar(y) - nchar(z)
     r <- grepl(" <- FUNCTION\\(", z)
-    for (j in c("^FOR \\(", "^WHILE \\(", "^IF \\(")) r <- r | 
+    for (j in c("^REPEAT ", "^FOR \\(", "^WHILE \\(", "^IF \\(")) r <- r | 
         grepl(j, z)
     r <- ifelse(r & grepl("\\{$", z), 1, NA)
     r <- ifelse(grepl("^#", z), 0, r)
@@ -3702,10 +3702,8 @@ file.time <- function (x)
 file.to.last <- function (x) 
 {
     if (file.exists(x)) {
-        x <- scan(x, sep = ",", what = "", flush = T, quiet = T)
-        z <- tail(x, 1)
-        cat("Original data had", length(x) - 1, "rows ending at", 
-            z, "..\n")
+        z <- gsub(",.*$", "", file.to.last.line(x))
+        cat("Original data ends at", z, "..\n")
         if (nchar(z) == 6) 
             z <- yyyymm.to.day(z)
     }
@@ -3713,6 +3711,45 @@ file.to.last <- function (x)
         cat("File", x, "does not exist!\n")
         z <- "10661014"
     }
+    z
+}
+
+#' file.to.last.line
+#' 
+#' the last line
+#' @param x = a file
+#' @keywords file.to.last.line
+#' @export
+#' @family file
+
+file.to.last.line <- function (x) 
+{
+    y <- 4096
+    con <- file(x, "rb")
+    on.exit(close(con))
+    file_size <- file.info(x)$size
+    if (file_size == 0) 
+        return("")
+    offset <- 0
+    buf <- raw(0)
+    repeat {
+        read_size <- min(y, file_size - offset)
+        if (read_size <= 0) 
+            break
+        offset <- offset + read_size
+        seek(con, where = file_size - offset, origin = "start")
+        buf <- c(readBin(con, "raw", n = read_size), buf)
+        nl_pos <- which(buf == as.raw(10))
+        if (length(nl_pos) > 0 && nl_pos[length(nl_pos)] == length(buf)) {
+            nl_pos <- nl_pos[-length(nl_pos)]
+        }
+        if (length(nl_pos) > 0) {
+            start_idx <- nl_pos[length(nl_pos)] + 1
+            buf <- buf[start_idx:length(buf)]
+            break
+        }
+    }
+    z <- sub("[\r\n]+$", "", rawToChar(buf))
     z
 }
 

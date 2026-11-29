@@ -15,6 +15,7 @@ the last YYYYMMDD or the last day of the YYYYMM for which we have data
 \seealso{
 Other file: \code{\link{file.bkp}},
   \code{\link{file.date}},
-  \code{\link{file.mtime.to.time}}, \code{\link{file.time}}
+  \code{\link{file.mtime.to.time}},
+  \code{\link{file.time}}, \code{\link{file.to.last.line}}
 }
 \keyword{file.to.last}

@@ -15,6 +15,7 @@ Converts to HHMMSS times
 \seealso{
 Other file: \code{\link{file.bkp}},
   \code{\link{file.date}}, \code{\link{file.time}},
+  \code{\link{file.to.last.line}},
   \code{\link{file.to.last}}
 }
 \keyword{file.mtime.to.time}

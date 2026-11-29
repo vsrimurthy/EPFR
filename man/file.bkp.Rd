@@ -17,6 +17,7 @@ Copies <x> to <y>
 \seealso{
 Other file: \code{\link{file.date}},
   \code{\link{file.mtime.to.time}},
-  \code{\link{file.time}}, \code{\link{file.to.last}}
+  \code{\link{file.time}}, \code{\link{file.to.last.line}},
+  \code{\link{file.to.last}}
 }
 \keyword{file.bkp}
