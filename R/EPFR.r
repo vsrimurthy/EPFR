@@ -105,7 +105,7 @@ graph <- function (x)
 #' @keywords email
 #' @export
 #' @family email
-#' @import httr
+#' @import curl
 
 email <- function (x, y, n, w = "", h = F, u, v) 
 {
@@ -138,8 +138,11 @@ email <- function (x, y, n, w = "", h = F, u, v)
             z <- paste0(z, ", \"attachments\": [", w, "]")
         }
     z <- paste0(z, "}")
-    w <- POST(s[1], body = z, config = add_headers(Authorization = paste("Bearer", 
-        s[2]), `Content-Type` = "application/json"), verbose(data_out = F))
+    h <- new_handle()
+    handle_setheaders(h, Authorization = paste("Bearer", s[2]), 
+        `Content-Type` = "application/json")
+    handle_setopt(h, customrequest = "POST", postfields = charToRaw(z))
+    w <- curl_fetch_memory(s[1], handle = h)
     z <- is.list(w)
     if (z) 
         z <- any(names(w) == "status_code")
@@ -168,13 +171,18 @@ email <- function (x, y, n, w = "", h = F, u, v)
 ftp.dir <- function (x, y, n, w, h = F, u = "ftp", v) 
 {
     w <- ftp.missing(as.list(environment()), "ynwuv")
-    z <- paste0(w[["ftp"]], x, "/")
-    z <- tryCatch(getURL(z, userpwd = w[["userpwd"]], ftp.use.epsv = w[["epsv"]]), 
-        error = function(z) {
-            ""
-        })
-    if (z != "") {
-        z <- txt.parse(z, ifelse(u == "ftp", "\r\n", "\n"))
+    n <- new_handle(ftp_use_epsv = F, proxy = "")
+    handle_setopt(n, userpwd = w[["userpwd"]])
+    x <- paste(sapply(strsplit(x, "/")[[1]], URLencode, reserved = T), 
+        collapse = "/")
+    con <- curl(url = paste0(w[["ftp"]], x, "/"), open = "r", 
+        handle = n)
+    z <- readLines(con)
+    close(con)
+    if (length(z) == 0) {
+        z <- NULL
+    }
+    else {
         if (u == "ftp") 
             z <- ftp.dir.parse.ftp(z)
         else z <- ftp.dir.parse.sftp(z)
@@ -186,9 +194,6 @@ ftp.dir <- function (x, y, n, w, h = F, u = "ftp", v)
         else {
             z <- NULL
         }
-    }
-    else {
-        z <- NULL
     }
     z
 }
@@ -2390,7 +2395,7 @@ fcn.all.roxygenize <- function (x)
     y["stats"] <- "ret.outliers"
     y["RODBC"] <- "sql.query.underlying"
     y["graphics"] <- "graph"
-    y["httr"] <- "email"
+    y["curl"] <- "email"
     y["RCurl"] <- "ftp.dir"
     y["base64enc"] <- "base64encode.wrapper"
     z <- NULL
@@ -4204,9 +4209,12 @@ ftp.exists <- function (x, y)
 ftp.get <- function (x, y, n, w, h, u = "ftp", v) 
 {
     w <- ftp.missing(as.list(environment()), "nwhuv")
-    z <- getCurlHandle(ftp.use.epsv = w[["epsv"]], userpwd = w[["userpwd"]])
-    z <- getBinaryURL(paste0(w[["ftp"]], x), curl = z)
-    writeBin(z, con = paste0(y, "\\", basename(x)))
+    h <- new_handle(connecttimeout = 3600)
+    handle_setopt(h, userpwd = w[["userpwd"]])
+    y <- paste0(y, "\\", basename(x))
+    x <- paste(sapply(strsplit(x, "/")[[1]], URLencode, reserved = T), 
+        collapse = "/")
+    curl_download(paste0(w[["ftp"]], x), y, handle = h)
     invisible()
 }
 
