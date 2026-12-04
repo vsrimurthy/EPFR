@@ -12,7 +12,7 @@ find.data(x, y = T)
 \item{y}{= a boolean (position of first/last true value)}
 }
 \description{
-returns the position of the first/last true value of x
+returns the position of the first/last true value of <x>
 }
 \seealso{
 Other find: \code{\link{find.gaps}}

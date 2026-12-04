@@ -7,7 +7,7 @@
 col.to.int(x)
 }
 \arguments{
-\item{x}{= a string vector (representation of excel column)}
+\item{x}{= a string (representation of excel column)}
 }
 \description{
 Returns the relevant associated integer (1 = "A", 2 = "B", etc.)
