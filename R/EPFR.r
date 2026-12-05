@@ -215,24 +215,6 @@ base64encode.wrapper <- function (x)
     z
 }
 
-#' angle
-#' 
-#' angle ABC
-#' @param x = number representing distance between points A & B
-#' @param y = number representing distance between points B & C
-#' @param n = number representing distance between points A & C
-#' @keywords angle
-#' @export
-
-angle <- function (x, y, n) 
-{
-    n <- min(n, 0.99999 * (x + y))
-    x <- min(x, 0.99999 * (n + y))
-    y <- min(y, 0.99999 * (x + n))
-    z <- 180 * (1 - acos((n^2 - x^2 - y^2)/(2 * x * y))/pi)
-    z
-}
-
 #' args.canonical
 #' 
 #' relabels arguments
@@ -476,48 +458,6 @@ avg.wtd <- function (x, y)
     fcn.num.nonNA(weighted.mean, x, y, F)
 }
 
-#' base.ex.int
-#' 
-#' Expresses <x> in base <y>
-#' @param x = a non-negative integer vector
-#' @param y = a positive integer
-#' @param n = a non-negative integer (max digits, 0 = no limit)
-#' @keywords base.ex.int
-#' @export
-#' @family base
-
-base.ex.int <- function (x, y = 26, n = 0) 
-{
-    if (n == 0) 
-        n <- floor(log(vec.max(max(x), 1))/log(y)) + 1
-    z <- matrix(0, length(x), n)
-    w <- x > 0
-    if (n > 1) 
-        for (j in n:2) {
-            z[w, j] <- x[w]%%y
-            x[w] <- (x[w] - z[w, j])/y
-            w <- x > 0
-        }
-    z[, 1] <- x
-    if (dim(z)[1] == 1) 
-        z <- t(z)[, 1]
-    z
-}
-
-#' base.to.int
-#' 
-#' Evaluates the base <y> number <x>
-#' @param x = a positive integer vector
-#' @param y = a positive integer
-#' @keywords base.to.int
-#' @export
-#' @family base
-
-base.to.int <- function (x, y = 26) 
-{
-    sum(x * y^(rev(seq_along(x)) - 1))
-}
-
 #' bbk
 #' 
 #' standard model output
@@ -715,10 +655,11 @@ bbk.data <- function (x, y, n, w, h, u, v, g, r, s)
 
 bbk.drawdown <- function (x) 
 {
-    z <- cumsum(zav(x))
-    z <- cummax(z) - rev(cummin(rev(z)))
-    z <- z == max(z)
-    z <- z & duplicated(z)
+    x <- cumsum(zav(x))
+    z <- x - cummax(x)
+    z <- which.min(z)
+    z <- seq(1 + which.max(x[1:z]), z)
+    z <- is.element(seq_along(x), z)
     z
 }
 
@@ -3636,7 +3577,7 @@ find.data <- function (x, y = T)
 
 #' find.gaps
 #' 
-#' returns the position of the first and last true value of x #		:	together with the first positions of all gaps
+#' the first positions of all gaps and their length
 #' @param x = a logical vector
 #' @keywords find.gaps
 #' @export
@@ -3644,9 +3585,10 @@ find.data <- function (x, y = T)
 
 find.gaps <- function (x) 
 {
-    w <- cumsum(c(1, diff(x) != 0))
-    z <- vec.named(vec.count(w), which(!duplicated(w)))
-    w <- x[!duplicated(w)]
+    x <- rle(x)
+    z <- x[["lengths"]]
+    names(z) <- cumsum(c(1, head(z, -1)))
+    w <- x[["values"]]
     w[1] <- w[length(w)] <- T
     z <- z[!w]
     z
@@ -14647,67 +14589,6 @@ tstat <- function (x, y)
     z
 }
 
-#' txt.anagram
-#' 
-#' all possible anagrams
-#' @param x = a string
-#' @param y = a file (usable capitalized words, can be missing)
-#' @param n = an integer vector (minimum number of characters)
-#' @keywords txt.anagram
-#' @export
-#' @family txt
-
-txt.anagram <- function (x, y, n = 0) 
-{
-    x <- toupper(x)
-    x <- txt.to.char(x)
-    x <- x[is.element(x, LETTERS)]
-    x <- paste(x, collapse = "")
-    if (missing(y)) 
-        y <- txt.words()
-    else y <- txt.words(y)
-    y <- y[order(y, decreasing = T)]
-    y <- y[order(nchar(y))]
-    z <- txt.anagram.underlying(x, y, n)
-    z
-}
-
-#' txt.anagram.underlying
-#' 
-#' all possible anagrams
-#' @param x = a string
-#' @param y = a string vector (usable capitalized words)
-#' @param n = an integer vector (minimum number of characters)
-#' @keywords txt.anagram.underlying
-#' @export
-#' @family txt
-
-txt.anagram.underlying <- function (x, y, n) 
-{
-    y <- y[txt.excise(y, txt.to.char(x)) == ""]
-    z <- NULL
-    m <- length(y)
-    proceed <- m > 0
-    if (proceed) 
-        proceed <- nchar(y[m]) >= n[1]
-    while (proceed) {
-        w <- txt.excise(x, txt.to.char(y[m]))
-        if (nchar(w) == 0) {
-            z <- c(z, y[m])
-        }
-        else if (m > 1) {
-            w <- txt.anagram.underlying(w, y[2:m - 1], c(n, 0)[-1])
-            if (!is.null(w)) 
-                z <- c(z, paste(y[m], w))
-        }
-        m <- m - 1
-        proceed <- m > 0
-        if (proceed) 
-            proceed <- nchar(y[m]) >= n[1]
-    }
-    z
-}
-
 #' txt.bracket
 #' 
 #' returns the part within brackets
@@ -14913,22 +14794,6 @@ txt.ex.int.underlying <- function (x, y, n, w)
     z
 }
 
-#' txt.excise
-#' 
-#' cuts first instance of each element of <y> from <x>
-#' @param x = a string vector
-#' @param y = a string vector
-#' @keywords txt.excise
-#' @export
-#' @family txt
-
-txt.excise <- function (x, y) 
-{
-    z <- x
-    for (j in y) z <- sub(paste0("(", j, ")"), "", z)
-    z
-}
-
 #' txt.expand
 #' 
 #' Returns all combinations of <x> and <y> pasted together
@@ -14948,59 +14813,6 @@ txt.expand <- function (x, y, n = "-", w = F)
     else z <- rev(expand.grid(rev(z), stringsAsFactors = F))
     z[["sep"]] <- n
     z <- do.call(paste, z)
-    z
-}
-
-#' txt.gunning
-#' 
-#' the Gunning fog index measuring the number of years of  schooling beyond kindergarten needed to comprehend <x>
-#' @param x = a string (representing a text passage)
-#' @param y = a file (capitalized words, can be missing)
-#' @param n = a file (simple capitalized words, can be missing)
-#' @keywords txt.gunning
-#' @export
-#' @family txt
-
-txt.gunning <- function (x, y, n) 
-{
-    x <- toupper(x)
-    x <- gsub("-", " ", x)
-    x <- gsub("[?!]", ".", x)
-    x <- gsub("[^A-Z .]", "", x)
-    x <- gsub("\\.", " . ", x)
-    x <- txt.itrim(txt.trim(x))
-    if (grepl("\\.$", x)) 
-        x <- gsub(".$", "", x)
-    x <- txt.trim(x)
-    if (missing(y)) 
-        y <- txt.words()
-    else y <- txt.words(y)
-    x <- txt.parse(x, " ")
-    x <- x[is.element(x, c(y, "."))]
-    z <- 1 + sum(x == ".")
-    x <- x[x != "."]
-    h <- length(x)
-    if (h < 100) 
-        cat("Passage needs to have at least a 100 words.\nNeed at least", 
-            100 - h, "more words ..\n")
-    z <- h/nonneg(z)
-    if (missing(n)) {
-        n <- union(txt.words(1), txt.words(2))
-    }
-    else {
-        n <- txt.words(n)
-    }
-    if (any(!is.element(x, n))) {
-        x <- x[!is.element(x, n)]
-        n <- length(x)/nonneg(h)
-        x <- x[!duplicated(x)]
-        x <- x[order(nchar(x))]
-    }
-    else {
-        n <- 0
-        x <- NULL
-    }
-    z <- list(result = 0.4 * (z + 100 * n), complex = x)
     z
 }
 
@@ -15047,40 +14859,6 @@ txt.itrim <- function (x)
 txt.left <- function (x, y) 
 {
     substring(x, 1, y)
-}
-
-#' txt.levenshtein
-#' 
-#' Levenshtein distance between <x> and <y>. Similar to dtw
-#' @param x = a string
-#' @param y = a string
-#' @keywords txt.levenshtein
-#' @export
-#' @family txt
-
-txt.levenshtein <- function (x, y) 
-{
-    n <- nchar(x)
-    m <- nchar(y)
-    if (min(m, n) == 0) {
-        z <- max(m, n)
-    }
-    else {
-        x <- c("", txt.to.char(x))
-        y <- c("", txt.to.char(y))
-        z <- matrix(NA, n + 1, m + 1, F, list(x, y))
-        z[1, ] <- 0:m
-        z[, 1] <- 0:n
-        for (i in 1:m + 1) {
-            for (j in 1:n + 1) {
-                z[j, i] <- min(z[j - 1, i], z[j, i - 1]) + 1
-                z[j, i] <- min(z[j, i], z[j - 1, i - 1] + char.to.num(x[j] != 
-                  y[i]))
-            }
-        }
-        z <- z[n + 1, m + 1]
-    }
-    z
 }
 
 #' txt.na
@@ -15416,35 +15194,6 @@ txt.trim.right <- function (x, y)
     gsub(paste0("(", txt.regexp(y), ")*$"), "", x)
 }
 
-#' txt.words
-#' 
-#' a numeric vector of capitalized words
-#' @param x = missing or an integer
-#' @keywords txt.words
-#' @export
-#' @family txt
-
-txt.words <- function (x = "All") 
-{
-    if (any(x == c("All", 1:2))) {
-        if (x == "All") {
-            z <- "EnglishWords.txt"
-        }
-        else if (x == 1) {
-            z <- "EnglishWords-1syllable.txt"
-        }
-        else if (x == 2) {
-            z <- "EnglishWords-2syllables.txt"
-        }
-        z <- parameters.ex.file(dir.parameters("data"), z)
-    }
-    else {
-        z <- x
-    }
-    z <- readLines(z)
-    z
-}
-
 #' urn.exact
 #' 
 #' probability of drawing precisely <x> balls from an urn containing <y> balls
@@ -15458,33 +15207,6 @@ urn.exact <- function (x, y)
     z <- 1
     for (i in seq_along(x)) z <- z * choose(y[i], x[i])
     z <- z/choose(sum(y), sum(x))
-    z
-}
-
-#' utf8.to.quoted.printable
-#' 
-#' quoted-printable representation of <x>
-#' @param x = a single character
-#' @keywords utf8.to.quoted.printable
-#' @export
-
-utf8.to.quoted.printable <- function (x) 
-{
-    y <- c(0:9, LETTERS[1:6])
-    h <- c(8, 9, LETTERS[1:2])
-    r <- LETTERS[5:8]
-    x <- utf8ToInt(x)
-    x <- base.ex.int(x, 64)
-    x <- split(x, 1:3)
-    x <- lapply(x, function(z) base.ex.int(z, 16))
-    x <- lapply(x, function(z) c(rep(0, 2 - length(z)), z))
-    x <- lapply(x, function(z) z + 1)
-    x <- lapply(x, function(z) c(z[1], y[z[2]]))
-    x[[1]][1] <- r[char.to.num(x[[1]][1])]
-    x[[2]][1] <- h[char.to.num(x[[2]][1])]
-    x[[3]][1] <- h[char.to.num(x[[3]][1])]
-    x <- sapply(x, function(z) paste(z, collapse = ""))
-    z <- paste(x, collapse = "=")
     z
 }
 
