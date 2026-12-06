@@ -9421,6 +9421,20 @@ run.cs.reg <- function (x, y)
     z
 }
 
+#' saveRDS.wrapper
+#' 
+#' ensures saveRDS works only with R version 3.4.4
+#' @param x = an object
+#' @param y = a file
+#' @keywords saveRDS.wrapper
+#' @export
+
+saveRDS.wrapper <- function (x, y) 
+{
+    if (version[["major"]] == 3) 
+        saveRDS(x, file = y, ascii = T)
+}
+
 #' scree
 #' 
 #' number of eigenvectors to use (by looking at the "kink")
