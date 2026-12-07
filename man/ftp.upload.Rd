@@ -7,7 +7,7 @@
 ftp.upload(x, y, n, w, h, u = "ftp", v)
 }
 \arguments{
-\item{x}{= empty a remote folder}
+\item{x}{= a remote folder}
 
 \item{y}{= a folder (e.g. "C:\\\\temp\\\\mystuff")}
 

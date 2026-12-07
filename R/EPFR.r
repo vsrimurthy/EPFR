@@ -4312,7 +4312,7 @@ ftp.sql.factor <- function (x, y, n, w, h, u = F)
 #' ftp.upload
 #' 
 #' Copies up files from the local machine
-#' @param x = empty a remote folder
+#' @param x = a remote folder
 #' @param y = a folder (e.g. "C:\\\\temp\\\\mystuff")
 #' @param n = ftp site (can be missing)
 #' @param w = user id (can be missing)
@@ -5619,8 +5619,8 @@ load.vbl.underlying <- function (fcn, x, y, n, w, h, u, v)
     for (v in yyyymm.seq(fcn.conv(x), fcn.conv(y))) {
         cat(v, ":")
         z <- fcn.load(fcn, x, y, n, w, v, u)
-        saveRDS(z, file = paste(h, paste(w, v, "r", sep = "."), 
-            sep = "\\"), ascii = T)
+        saveRDS.wrapper(z, paste(h, paste(w, v, "r", sep = "."), 
+            sep = "\\"))
         cat("\n")
     }
     invisible()
