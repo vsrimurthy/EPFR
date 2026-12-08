@@ -4154,6 +4154,32 @@ ftp.put <- function (x, y, n, w, h, u = "ftp", v)
     z
 }
 
+#' ftp.read
+#' 
+#' first <y> lines of file <x> from remote site
+#' @param x = a remote file
+#' @param y = an integer (number of lineas to read)
+#' @param n = ftp site (can be missing)
+#' @param w = user id (can be missing)
+#' @param h = password (can be missing)
+#' @param u = a string (ftp/sftp)
+#' @param v = a boolean (ftp.use.epsv argument of getCurlHandle)
+#' @keywords ftp.read
+#' @export
+#' @family ftp
+
+ftp.read <- function (x, y, n, w, h, u = "ftp", v) 
+{
+    w <- ftp.missing(as.list(environment()), "nwhuv")
+    h <- new_handle(userpwd = w[["userpwd"]], connecttimeout = 3600)
+    x <- paste(sapply(strsplit(x, "/")[[1]], URLencode, reserved = T), 
+        collapse = "/")
+    con <- curl(paste0(w[["ftp"]], x), open = "r", handle = h)
+    z <- readLines(con, n = y)
+    close(con)
+    z
+}
+
 #' ftp.record
 #' 
 #' updates the email record. Returns nothing.
