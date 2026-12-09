@@ -171,8 +171,8 @@ email <- function (x, y, n, w = "", h = F, u, v)
 ftp.dir <- function (x, y, n, w, h = F, u = "ftp", v) 
 {
     w <- ftp.missing(as.list(environment()), "ynwuv")
-    n <- new_handle(ftp_use_epsv = F, proxy = "", connecttimeout = 3600)
-    handle_setopt(n, userpwd = w[["userpwd"]])
+    n <- new_handle(userpwd = w[["userpwd"]], connecttimeout = 3600)
+    handle_setopt(n, ftp_use_epsv = F, proxy = "")
     x <- paste(sapply(strsplit(x, "/")[[1]], URLencode, reserved = T), 
         collapse = "/")
     con <- curl(url = paste0(w[["ftp"]], x, "/"), open = "r", 
@@ -4007,8 +4007,7 @@ ftp.exists <- function (x, y)
 ftp.get <- function (x, y, n, w, h, u = "ftp", v) 
 {
     w <- ftp.missing(as.list(environment()), "nwhuv")
-    h <- new_handle(connecttimeout = 3600)
-    handle_setopt(h, userpwd = w[["userpwd"]])
+    h <- new_handle(userpwd = w[["userpwd"]], connecttimeout = 3600)
     y <- paste0(y, "\\", basename(x))
     x <- paste(sapply(strsplit(x, "/")[[1]], URLencode, reserved = T), 
         collapse = "/")
@@ -9449,7 +9448,7 @@ run.cs.reg <- function (x, y)
 
 #' saveRDS.wrapper
 #' 
-#' ensures saveRDS works only with R version 3.4.4
+#' object saved with serialization format Version 2
 #' @param x = an object
 #' @param y = a file
 #' @keywords saveRDS.wrapper
@@ -9457,8 +9456,7 @@ run.cs.reg <- function (x, y)
 
 saveRDS.wrapper <- function (x, y) 
 {
-    if (version[["major"]] == 3) 
-        saveRDS(x, file = y, ascii = T)
+    saveRDS(x, y, T, 2)
 }
 
 #' scree
@@ -15513,7 +15511,7 @@ vec.unique <- function (x)
 
 versionR <- function () 
 {
-    version[["version.string"]]
+    paste(version[c("major", "minor")], collapse = ".")
 }
 
 #' wrap

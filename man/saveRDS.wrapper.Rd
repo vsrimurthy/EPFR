@@ -12,6 +12,6 @@ saveRDS.wrapper(x, y)
 \item{y}{= a file}
 }
 \description{
-ensures saveRDS works only with R version 3.4.4
+object saved with serialization format Version 2
 }
 \keyword{saveRDS.wrapper}
