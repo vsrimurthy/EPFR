@@ -262,9 +262,9 @@ args.comment <- function ()
 args.missing <- function (x) 
 {
     x <- fcn.lines.code(x, F)
-    z <- "^(.*if \\(missing\\()(.)(\\).*)$"
+    z <- "^.*if \\(missing\\((.)\\).*$"
     x <- grep(z, x, value = T)
-    z <- unique(gsub(z, "\\2", x))
+    z <- unique(gsub(z, "\\1", x))
     z
 }
 
@@ -3392,7 +3392,7 @@ ff.refresh.predictors.sql <- function (x, y, n, w = NULL, h = NULL)
     v <- gsub(" in \\(", " = ", v)
     v <- gsub("^\\(", "", v)
     v <- gsub(" not *= ", " = ", v)
-    v <- gsub("(isnull *\\( *)(.*)(,.*\\))", "\\2", v)
+    v <- gsub("isnull *\\( *(.*),.*\\)", "\\1", v)
     v <- gsub("^ *not *", "", v)
     v <- unique(txt.trim(gsub(" = .*$", "", v)))
     v <- union(v, ff.FundHistory(y))
@@ -5662,16 +5662,8 @@ machine.info <- function (x)
 {
     z <- Sys.info()[["nodename"]]
     y <- mat.read(parameters("classif-Machines"), "\t")
-    if (!is.element(z, rownames(y))) {
-        z <- matrix("", 1, dim(y)[2], F, list(z, colnames(y)))
-        z[1, "Quant"] <- "OAB"
-        z[1, "temp"] <- "C:\\temp"
-        z[1, "root"] <- "C:\\temp\\Automation"
-        z <- z[1, x]
-    }
-    else {
-        z <- y[z, x]
-    }
+    z <- ifelse(any(z == rownames(y)), z, "DEFAULT")
+    z <- y[z, x]
     z
 }
 
